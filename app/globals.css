@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+html { scroll-behavior: smooth; }
+body { background: #0D2B27; color: #E8ECE1; font-family: var(--f-body); line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .045;
+  background-image: linear-gradient(#E8ECE1 1px, transparent 1px), linear-gradient(90deg, #E8ECE1 1px, transparent 1px);
+  background-size: 72px 72px; }
+:focus-visible { outline: 2px solid #F0A81E; outline-offset: 3px; }
+summary { list-style: none; cursor: pointer; } summary::-webkit-details-marker { display: none; }
+.hero-in { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+.fill-btn { background: linear-gradient(#F0A81E, #F0A81E) left / 0% 100% no-repeat; transition: background-size .35s, color .35s; }
+.fill-btn:hover, .fill-btn:focus-visible { background-size: 100% 100%; color: #0D2B27; }
+.admin input:not([type=checkbox]), .admin textarea, .admin select { width: 100%; background: transparent;
+  border: 1px solid rgb(232 236 225 / .3); padding: .5rem .75rem; } .admin select option { color: #0D2B27; }
+.admin label { display: block; font-size: .875rem; margin-bottom: 1rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before { animation: none !important; transition: none !important; } }

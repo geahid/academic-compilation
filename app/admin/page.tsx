@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, isAdmin } from "@/lib/supabase";
 import Uploader from "@/components/Uploader";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ const CATS: Record<string, string> = { activity: "Hands-on activity", quiz: "Qui
 async function guard() {
   const sb = supabase();
   const { data: { user } } = await sb.auth.getUser();
-  if (user?.email !== process.env.ADMIN_EMAIL) throw new Error("Not authorized");
+  if (!isAdmin(user?.email)) throw new Error("Not authorized");
   return sb;
 }
 async function save(f: FormData) {

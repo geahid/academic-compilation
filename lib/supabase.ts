@@ -12,3 +12,6 @@ export function supabase() {
 }
 export const fileUrl = (path: string) =>
   `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/academic-files/${path}`;
+export const adminEmail = () => (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
+export const isAdmin = (email?: string | null) =>
+  !!email && !!adminEmail() && email.trim().toLowerCase() === adminEmail();

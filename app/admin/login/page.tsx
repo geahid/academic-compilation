@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { supabase, adminEmail, isAdmin } from "@/lib/supabase";
 
 async function login(f: FormData) {
   "use server";
@@ -8,8 +8,10 @@ async function login(f: FormData) {
     password: String(f.get("password")),
   });
   if (error) redirect("/admin/login?error=" + encodeURIComponent(error.message));
-  if (data.user?.email !== process.env.ADMIN_EMAIL)
-    redirect("/admin/login?error=" + encodeURIComponent("Signed in, but ADMIN_EMAIL in .env.local does not match this account."));
+  if (!adminEmail())
+    redirect("/admin/login?error=" + encodeURIComponent("ADMIN_EMAIL is not set on this deployment. Add it in Vercel, redeploy, and open the newest deployment."));
+  if (!isAdmin(data.user?.email))
+    redirect("/admin/login?error=" + encodeURIComponent("Signed in, but this account is not the admin account."));
   redirect("/admin");
 }
 

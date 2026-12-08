@@ -20,11 +20,10 @@ async function save(f: FormData) {
   if (!s("title") || !CATS[s("category")]) throw new Error("Title and category are required.");
   const row = {
     category: s("category"), title: s("title"), description: s("description"),
-    number: s("number") ? Number(s("number")) : null, completed_on: s("completed_on") || null,
+    number: s("number") ? Number(s("number")) : null,
     links: s("links").split("\n").map((x) => x.trim()).filter(Boolean),
     files: JSON.parse(s("files") || "[]"),
-    details: { tech: s("tech"), problem: s("problem"), objectives: s("objectives"), method: s("method"), findings: s("findings"), conclusion: s("conclusion") },
-    published: f.get("published") === "on", featured: f.get("featured") === "on", updated_at: new Date().toISOString(),
+    published: f.get("published") === "on", updated_at: new Date().toISOString(),
   };
   const { error } = id ? await sb.from("entries").update(row).eq("id", id) : await sb.from("entries").insert(row);
   if (error) throw new Error(error.message);
@@ -43,7 +42,6 @@ export default async function Admin({ searchParams }: { searchParams: { edit?: s
   const { data } = await sb.from("entries").select("*").order("updated_at", { ascending: false });
   const rows = data ?? [];
   const cur = rows.find((r) => r.id === searchParams.edit);
-  const d = cur?.details ?? {};
   const count = (c: string) => rows.filter((r) => r.category === c).length;
 
   return (
@@ -59,16 +57,11 @@ export default async function Admin({ searchParams }: { searchParams: { edit?: s
         <input type="hidden" name="id" defaultValue={cur?.id ?? ""} />
         <label>Title<input name="title" required defaultValue={cur?.title} /></label>
         <label>Category<select name="category" defaultValue={cur?.category ?? "activity"}>{Object.entries(CATS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label>Week or number (case studies use 1 to 5)<input name="number" type="number" min={1} max={99} defaultValue={cur?.number ?? ""} /></label>
-        <label>Date completed<input name="completed_on" type="date" defaultValue={cur?.completed_on ?? ""} /></label>
+        <label className="md:col-span-2">Week or number (activities: week 2 to 18, case studies: 1 to 5, quizzes: quiz number)<input name="number" type="number" min={1} max={99} defaultValue={cur?.number ?? ""} /></label>
         <label className="md:col-span-2">Description<textarea name="description" rows={4} defaultValue={cur?.description} /></label>
-        <label className="md:col-span-2">External links, one per line<textarea name="links" rows={3} defaultValue={(cur?.links ?? []).join("\n")} /></label>
-        <label className="md:col-span-2">Technologies used<input name="tech" defaultValue={d.tech} /></label>
-        {(["problem", "objectives", "method", "findings", "conclusion"] as const).map((k) => (
-          <label key={k} className="md:col-span-2 capitalize">{k === "method" ? "Methodology or approach" : k}<textarea name={k} rows={3} defaultValue={d[k]} /></label>))}
+        <label className="md:col-span-2">Links, one per line (GitHub, Google Drive, live site)<textarea name="links" rows={3} defaultValue={(cur?.links ?? []).join("\n")} /></label>
         <div className="md:col-span-2"><Uploader initial={cur?.files ?? []} /></div>
-        <label><input type="checkbox" name="published" defaultChecked={cur?.published} /> Published (unchecked keeps it as a draft)</label>
-        <label><input type="checkbox" name="featured" defaultChecked={cur?.featured} /> Featured</label>
+        <label className="md:col-span-2"><input type="checkbox" name="published" defaultChecked={cur ? cur.published : true} /> Show on the public site (untick to keep it as a draft)</label>
         <div className="md:col-span-2 flex gap-4"><button className="fill-btn border border-amber px-6 py-3 font-display font-semibold">Save entry</button>{cur && <a href="/admin" className="px-6 py-3 underline">Cancel</a>}</div>
       </form>
 
@@ -77,7 +70,7 @@ export default async function Admin({ searchParams }: { searchParams: { edit?: s
       {rows.map((r) => (
         <div key={r.id} className="grid grid-cols-[1fr_auto] gap-4 items-center border-t border-bone/25 py-4">
           <div><p className="font-display font-semibold text-xl">{r.title}</p>
-            <p className="text-sm opacity-70">{CATS[r.category]}{r.number != null ? ` ${r.number}` : ""} · {r.published ? "Published" : "Draft"}{r.featured ? " · Featured" : ""} · {r.files.length} files</p></div>
+            <p className="text-sm opacity-70">{CATS[r.category]}{r.number != null ? ` ${r.number}` : ""} · {r.published ? "Published" : "Draft"} · {r.files.length} files</p></div>
           <div className="flex gap-5 items-center"><a className="underline" href={`/admin?edit=${r.id}`}>Edit</a>
             <details><summary className="underline">Delete</summary>
               <form action={remove} className="mt-2"><input type="hidden" name="id" value={r.id} /><button className="border border-amber px-3 py-1">Yes, delete permanently</button></form></details></div>
